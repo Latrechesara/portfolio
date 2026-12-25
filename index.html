@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sara Latreche — Data Science &amp; AI Portfolio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bg: 'var(--bg)',
+                        card: 'var(--card)',
+                        borderWarm: 'var(--border)',
+                        ink: 'var(--text)',
+                        muted: 'var(--muted)',
+                        accent: 'var(--accent)',
+                        accentHover: 'var(--accent-hover)',
+                        accentSoft: 'var(--accent-soft)',
+                        accentInk: 'var(--accent-ink)',
+                        terra: 'var(--terra)',
+                        terraSoft: 'var(--terra-soft)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Theme Tokens: Warm Stone Light Mode */
+        :root {
+            --bg: #FAF8F5;
+            --band-a: #FAF8F5;
+            --band-b: #F2EFE9;
+            --card: #FFFFFF;
+            --border: #E5DFD7;
+            --text: #1A1614;
+            --muted: #615850;
+            --accent: #C8791E;
+            --accent-hover: #B06918;
+            --accent-soft: rgba(200, 121, 30, 0.12);
+            --accent-ink: #FFFFFF;
+            --terra: #B55433;
+            --terra-soft: rgba(181, 84, 51, 0.12);
+            --nav-bg: rgba(250, 248, 245, 0.92);
+            --shadow: 0 20px 50px rgba(26, 22, 20, 0.08);
+        }
+
+        /* Theme Tokens: Warm Dark Editorial ("Observatory / Research Lab") */
+        .dark {
+            --bg: #12100E;
+            --band-a: #12100E;
+            --band-b: #191613;
+            --card: #1B1815;
+            --border: #2D2722;
+            --text: #F5F0EB;
+            --muted: #A89F95;
+            --accent: #E8A856;
+            --accent-hover: #F0B86B;
+            --accent-soft: rgba(232, 168, 86, 0.14);
+            --accent-ink: #12100E;
+            --terra: #C86D4A;
+            --terra-soft: rgba(200, 109, 74, 0.14);
+            --nav-bg: rgba(18, 16, 14, 0.92);
+            --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+
+        html, body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Alternating section background bands */
+        .band-a {
+            background-color: var(--band-a);
+            transition: background-color 0.25s ease;
+        }
+
+        .band-b {
+            background-color: var(--band-b);
+            transition: background-color 0.25s ease;
+        }
+
+        .nav-surface {
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+
+        .modal-panel {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        /* Ambient warm glow behind 3D mesh constellation */
+        @keyframes amberBreath {
+            0%, 100% { transform: scale(1); opacity: 0.22; }
+            50% { transform: scale(1.06); opacity: 0.36; }
+        }
+        .nn-glow {
+            background: radial-gradient(circle, #FBBF24 0%, #E8A856 42%, transparent 72%);
+            animation: amberBreath 7s ease-in-out infinite;
+        }
+
+        /* Typewriter cursor */
+        @keyframes blinkCaret {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        .caret {
+            display: inline-block;
+            width: 2.5px;
+            height: 1.05em;
+            background-color: var(--accent);
+            margin-left: 3px;
+            vertical-align: -0.14em;
+            animation: blinkCaret 0.9s step-end infinite;
+        }
+
+        /* Modal transitions */
+        .modal-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .modal-active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        /* Responsive canvas */
+        #nn-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        /* Seamless gradient mask so the ambient hero mesh fades smoothly behind text & edges */
+        .hero-mesh-scrim {
+            background:
+                linear-gradient(90deg, var(--band-a) 0%, rgba(18, 16, 14, 0.88) 34%, rgba(18, 16, 14, 0.25) 68%, rgba(18, 16, 14, 0.45) 100%),
+                linear-gradient(180deg, rgba(18, 16, 14, 0.35) 0%, rgba(18, 16, 14, 0) 28%, rgba(18, 16, 14, 0.08) 72%, var(--band-a) 100%);
+        }
+        html:not(.dark) .hero-mesh-scrim {
+            background:
+                linear-gradient(90deg, var(--band-a) 0%, rgba(250, 248, 245, 0.90) 36%, rgba(250, 248, 245, 0.30) 70%, rgba(250, 248, 245, 0.55) 100%),
+                linear-gradient(180deg, rgba(250, 248, 245, 0.45) 0%, rgba(250, 248, 245, 0) 28%, rgba(250, 248, 245, 0.12) 72%, var(--band-a) 100%);
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    </style>
+</head>
+<body class="bg-bg text-ink min-h-screen relative">
+
+    <!-- =================================================================== -->
+    <!-- STICKY SINGLE-ROW TOP NAVIGATION BAR                                -->
+    <!-- =================================================================== -->
+    <header class="fixed top-0 left-0 right-0 z-50 border-b border-borderWarm nav-surface">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Left: Hatching Chick Mascot + Wordmark -->
+            <a href="#" class="flex items-center gap-2.5 group shrink-0" aria-label="Sara.L Home">
+                <span class="w-9 h-9 rounded-xl bg-accentSoft border border-borderWarm flex items-center justify-center transition-transform group-hover:scale-105">
+                    <svg class="w-7 h-7" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M18.5 8.5C19 6 20.5 5.5 21 8C21.8 6.3 23.4 6.5 23 9" stroke="#FBBF24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="20" cy="17.5" r="8.2" fill="#FBBF24"/>
+                        <circle cx="17.1" cy="16.5" r="1.15" fill="#1A1614"/>
+                        <circle cx="22.9" cy="16.5" r="1.15" fill="#1A1614"/>
+                        <circle cx="14.9" cy="18.6" r="1.1" fill="#D9822B" fill-opacity="0.5"/>
+                        <circle cx="25.1" cy="18.6" r="1.1" fill="#D9822B" fill-opacity="0.5"/>
+                        <path d="M18.4 18.7L20 21.1L21.6 18.7H18.4Z" fill="#D9822B"/>
+                        <path d="M9.5 23.5L13.2 21.1L16.5 23.8L20 21.2L23.5 23.8L26.8 21.1L30.5 23.5C30.5 30.2 26.2 34.5 20 34.5C13.8 34.5 9.5 30.2 9.5 23.5Z" fill="#F5F0EB" stroke="#2D2722" stroke-width="1.4" stroke-linejoin="round"/>
+                        <path d="M13 28.2C13.6 30.2 15.2 31.6 17.2 32.1" stroke="#E8A856" stroke-opacity="0.6" stroke-width="1.4" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="font-bold tracking-tight text-ink text-lg group-hover:text-accent transition-colors">
+                    Sara<span class="text-accent">.L</span>
+                </span>
+            </a>
+
+            <!-- Center: Section Links -->
+            <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-muted">
+                <a href="#about" class="hover:text-accent transition-colors">About</a>
+                <a href="#experience" class="hover:text-accent transition-colors">Experience</a>
+                <a href="#education" class="hover:text-accent transition-colors">Education</a>
+                <a href="#skills" class="hover:text-accent transition-colors">Skills</a>
+                <a href="#projects" class="hover:text-accent transition-colors">Projects</a>
+                <a href="#contact" class="hover:text-accent transition-colors">Contact</a>
+            </nav>
+
+            <!-- Right: Dark/Light Mode Toggle + Resume Button -->
+            <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                <button id="theme-toggle-nav" onclick="toggleTheme()" aria-label="Toggle dark and light mode" title="Toggle Dark / Light Mode" class="w-9 h-9 rounded-lg bg-card border border-borderWarm hover:border-accent text-muted hover:text-accent flex items-center justify-center transition-all cursor-pointer">
+                    <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+
+                <button onclick="handleCopy('sara_latreche_cv.pdf', 'Resume link copied to clipboard!')" class="px-4 py-1.5 rounded-lg bg-accent hover:bg-accentHover text-accentInk font-semibold text-xs sm:text-sm transition-all shadow-sm cursor-pointer">
+                    Resume
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- MAIN PORTFOLIO CONTENT                                              -->
+    <!-- =================================================================== -->
+    <main class="pt-16 min-h-screen">
+
+        <!-- HERO SECTION -->
+        <section id="hero" class="relative overflow-hidden border-b border-borderWarm band-a">
+            <!-- Full-bleed ambient 3D mesh canvas blended into the background -->
+            <div class="absolute inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+                <div class="nn-glow absolute -right-24 top-1/2 -translate-y-1/2 w-[520px] h-[520px] rounded-full blur-3xl opacity-20 dark:opacity-25"></div>
+                <canvas id="nn-canvas"></canvas>
+                <div class="hero-mesh-scrim absolute inset-0"></div>
+            </div>
+
+            <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24 lg:py-28">
+                <div class="max-w-2xl text-left">
+                    <h1 class="text-5xl sm:text-6xl lg:text-[68px] font-extrabold tracking-tight leading-[1.06] text-ink mb-4">
+                        Hi, I'm <span class="text-accent">Sara</span>
+                    </h1>
+
+                    <!-- Typewriter Role Line -->
+                    <div class="min-h-[44px] sm:min-h-[52px] flex items-center mb-4">
+                        <p class="text-xl sm:text-2xl lg:text-[26px] font-semibold text-ink/90 tracking-tight">
+                            <span id="typewriter-text">Data Scientist / AI Engineer</span><span class="caret" aria-hidden="true"></span>
+                        </p>
+                    </div>
+
+                    <p class="text-base sm:text-lg text-muted leading-relaxed max-w-xl mb-8">
+                        Building production data pipelines, interpretable machine learning systems, and grounded RAG applications from Algiers, Algeria.
+                    </p>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-3 sm:gap-4 mb-7">
+                        <a href="#contact" class="px-6 py-3 rounded-xl bg-accent hover:bg-accentHover text-accentInk font-semibold text-sm transition-all shadow-sm">
+                            Get in Touch
+                        </a>
+                        <a href="#projects" class="px-6 py-3 rounded-xl bg-card border border-borderWarm hover:border-accent text-ink font-medium text-sm transition-all">
+                            View Projects
+                        </a>
+                    </div>
+
+                    <!-- Social Icons + Scroll-Down Cue -->
+                    <div class="flex flex-wrap items-center gap-3.5 text-muted">
+                        <a href="https://github.com/Latrechesara" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="w-10 h-10 rounded-full bg-card border border-borderWarm hover:border-accent hover:text-accent flex items-center justify-center transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+                            </svg>
+                        </a>
+                        <a href="https://www.linkedin.com/in/sara-latreche-aa18b12a6" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-10 h-10 rounded-full bg-card border border-borderWarm hover:border-accent hover:text-accent flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+                            </svg>
+                        </a>
+                        <button onclick="handleCopy('latreche.sara93@gmail.com', 'Email address copied!')" aria-label="Copy Email" class="w-10 h-10 rounded-full bg-card border border-borderWarm hover:border-accent hover:text-accent flex items-center justify-center transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                        </button>
+                        <a href="#about" aria-label="Scroll down to About section" class="ml-1 w-10 h-10 rounded-full bg-ink text-bg hover:bg-accent hover:text-accentInk flex items-center justify-center transition-colors shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. ABOUT ME -->
+        <section id="about" class="band-b border-b border-borderWarm scroll-mt-16">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+                <div class="flex items-center gap-3.5 mb-8">
+                    <span class="w-9 h-9 rounded-full bg-accent text-accentInk font-bold text-base flex items-center justify-center shrink-0">1</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">About Me</h2>
+                </div>
+
+                <div class="bg-card border border-borderWarm rounded-2xl p-6 sm:p-8 text-muted text-base leading-relaxed space-y-4">
+                    <p>
+                        Engineering production data pipelines with a talented team at <span class="text-ink font-medium">temtem</span> grounded me in the realities of data engineering—reliability, latency, and systems that actually hold up. That experience shaped how I mentor the next wave of data scientists at <span class="text-accent font-medium">Code 213</span> in Algiers, where we take learners from their first line of Python to building real end-to-end systems with empathy, rigor, and leadership.
+                    </p>
+                    <p>
+                        Earlier, my international team won the <span class="text-ink font-medium">Naval Nuclear Laboratory</span> challenge in <span class="text-accent font-medium">Womanium Quantum + AI</span>, where I contributed the physics modeling behind a quantum-AI approach to seismic inversion—completing a loop between mathematical foundations, production data, and teaching.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. PROFESSIONAL EXPERIENCE -->
+        <section id="experience" class="band-a border-b border-borderWarm scroll-mt-16">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+                <div class="flex items-center gap-3.5 mb-8">
+                    <span class="w-9 h-9 rounded-full bg-accent text-accentInk font-bold text-base flex items-center justify-center shrink-0">2</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Professional Experience</h2>
+                </div>
+
+                <div class="space-y-5">
+                    <article class="bg-card border border-borderWarm hover:border-accent/60 rounded-2xl p-6 sm:p-7 transition-colors">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-ink">Data Science Instructor</h3>
+                                <p class="text-sm font-medium text-muted flex items-center gap-2 mt-1">
+                                    <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                    Code 213 — Algiers
+                                </p>
+                            </div>
+                            <span class="font-mono text-xs sm:text-sm text-muted flex items-center gap-1.5 shrink-0">
+                                <svg class="w-4 h-4 text-accent/80 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                03/2025 – Present
+                            </span>
+                        </div>
+                        <ul class="list-disc pl-5 space-y-2 text-sm text-muted leading-relaxed mb-5">
+                            <li>Mentor cohorts from first Python scripts to end-to-end ML, NLP, Transformers, RAG, and MCP systems with empathetic leadership.</li>
+                            <li>Guide full project lifecycles including ETL/ELT pipelines (BigQuery, Databricks), experimentation, Docker, Git, and cloud deployment.</li>
+                            <li>Teach BI and exploratory analytics using Power BI and Looker Studio while grounding learners in mathematical foundations.</li>
+                        </ul>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">Python</span>
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">RAG &amp; MCP</span>
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">BigQuery</span>
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">Databricks</span>
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">Docker</span>
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">Power BI</span>
+                        </div>
+                    </article>
+
+                    <article class="bg-card border border-borderWarm hover:border-accent/60 rounded-2xl p-6 sm:p-7 transition-colors">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-ink">Junior Data Scientist</h3>
+                                <p class="text-sm font-medium text-muted flex items-center gap-2 mt-1">
+                                    <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                    temtem
+                                </p>
+                            </div>
+                            <span class="font-mono text-xs sm:text-sm text-muted flex items-center gap-1.5 shrink-0">
+                                <svg class="w-4 h-4 text-accent/80 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                11/2024 – 03/2025
+                            </span>
+                        </div>
+                        <ul class="list-disc pl-5 space-y-2 text-sm text-muted leading-relaxed mb-5">
+                            <li>Designed and built production ETL pipelines transferring and processing data from MongoDB to ClickHouse for analytics.</li>
+                            <li>Implemented secure data practices including encrypted MongoDB dump handling and reliability guardrails.</li>
+                            <li>Operated monitored cloud systems across AWS, Google Cloud Storage, Kubernetes, Docker, and Grafana, alongside EDA and KPI reporting.</li>
+                        </ul>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">MongoDB</span>
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">ClickHouse</span>
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">AWS &amp; GCS</span>
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">Kubernetes</span>
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">Grafana</span>
+                        </div>
+                    </article>
+
+                    <article class="bg-card border border-borderWarm hover:border-accent/60 rounded-2xl p-6 sm:p-7 transition-colors">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-ink">High School Physics Teacher</h3>
+                                <p class="text-sm font-medium text-muted flex items-center gap-2 mt-1">
+                                    <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                    Lycée Aicha Oum El-Mouminine
+                                </p>
+                            </div>
+                            <span class="font-mono text-xs sm:text-sm text-muted flex items-center gap-1.5 shrink-0">
+                                <svg class="w-4 h-4 text-accent/80 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                10/2022 – 07/2023
+                            </span>
+                        </div>
+                        <ul class="list-disc pl-5 space-y-2 text-sm text-muted leading-relaxed mb-5">
+                            <li>Delivered structured physics instruction covering mechanics, electromagnetism, and quantitative problem-solving.</li>
+                            <li>Built visual analogies and lab-style exercises to strengthen students' analytical intuition.</li>
+                        </ul>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">Physics</span>
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">Mathematical Modeling</span>
+                        </div>
+                    </article>
+
+                    <article class="bg-card border border-borderWarm hover:border-accent/60 rounded-2xl p-6 sm:p-7 transition-colors">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="text-xl font-bold text-ink">Middle School Teacher (Physics)</h3>
+                                <p class="text-sm font-medium text-muted flex items-center gap-2 mt-1">
+                                    <svg class="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                    CEM Alger Plage
+                                </p>
+                            </div>
+                            <span class="font-mono text-xs sm:text-sm text-muted flex items-center gap-1.5 shrink-0">
+                                <svg class="w-4 h-4 text-accent/80 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                11/2021 – 07/2022
+                            </span>
+                        </div>
+                        <ul class="list-disc pl-5 space-y-2 text-sm text-muted leading-relaxed mb-5">
+                            <li>Introduced foundational physical science concepts through clear, hands-on classroom activities.</li>
+                            <li>Fostered curiosity and scientific reasoning early in students' academic journeys.</li>
+                        </ul>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">Foundational Science</span>
+                            <span class="px-3 py-1 rounded-full bg-bg border border-borderWarm font-mono text-xs text-ink/90">Curriculum Design</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. EDUCATION -->
+        <section id="education" class="band-b border-b border-borderWarm scroll-mt-16">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+                <div class="flex items-center gap-3.5 mb-8">
+                    <span class="w-9 h-9 rounded-full bg-accent text-accentInk font-bold text-base flex items-center justify-center shrink-0">3</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Education</h2>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-card border border-borderWarm rounded-2xl p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-ink mb-1">M.Sc. in Theoretical Physics</h3>
+                            <p class="font-mono text-xs text-accent mb-2">USTHB (University of Science and Technology Houari Boumediene)</p>
+                            <p class="text-sm text-muted leading-relaxed max-w-3xl">
+                                Nuclear Structure Theory. Thesis on supersymmetric quantum mechanics (SWKB) applied to the hyperbolic Pöschl-Teller potential, deriving analytical approximations for bound-state energy spectra.
+                            </p>
+                        </div>
+                        <span class="font-mono text-xs px-3 py-1 rounded-full bg-bg border border-borderWarm text-muted shrink-0 self-start">2018 – 2020</span>
+                    </div>
+
+                    <div class="bg-card border border-borderWarm rounded-2xl p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-ink mb-1">B.Sc. in Fundamental Physics</h3>
+                            <p class="font-mono text-xs text-accent mb-2">USTHB</p>
+                            <p class="text-sm text-muted leading-relaxed">
+                                Strong foundations in mathematical physics, quantum mechanics, and computational modeling.
+                            </p>
+                        </div>
+                        <span class="font-mono text-xs px-3 py-1 rounded-full bg-bg border border-borderWarm text-muted shrink-0 self-start">2013 – 2018</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. SKILLS & CERTIFICATES (TABBED, NO PERCENTAGE BARS) -->
+        <section id="skills" class="band-a border-b border-borderWarm scroll-mt-16">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+                <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+                    <div class="flex items-center gap-3.5">
+                        <span class="w-9 h-9 rounded-full bg-accent text-accentInk font-bold text-base flex items-center justify-center shrink-0">4</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Skills &amp; Certificates</h2>
+                    </div>
+
+                    <div role="tablist" aria-label="Skills and certificates tabs" class="inline-flex flex-wrap gap-1 p-1 rounded-xl bg-card border border-borderWarm">
+                        <button type="button" role="tab" aria-selected="true" data-skill-tab="stack" class="skill-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-accent text-accentInk cursor-pointer">
+                            Stack &amp; Logos
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-skill-tab="soft" class="skill-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink cursor-pointer">
+                            Soft Skills
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-skill-tab="languages" class="skill-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink cursor-pointer">
+                            Languages
+                        </button>
+                        <button type="button" role="tab" aria-selected="false" data-skill-tab="certificates" class="skill-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-muted hover:text-ink cursor-pointer">
+                            Certificates
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab 1: Stack & Logos -->
+                <div data-skill-panel="stack" class="space-y-6">
+                    <div>
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-muted mb-3">Data Engineering, Cloud &amp; Warehousing</h3>
+                        <div id="stack-data-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-muted mb-3">ML, AI, Quantum &amp; Web</h3>
+                        <div id="stack-ai-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Soft Skills -->
+                <div data-skill-panel="soft" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-6 rounded-2xl bg-card border border-borderWarm">
+                        <h3 class="font-semibold text-ink text-base mb-1.5">Technical Mentorship &amp; Empathy</h3>
+                        <p class="text-sm text-muted leading-relaxed">Guiding Code 213 cohorts from first Python scripts to end-to-end systems while adapting explanations to varied backgrounds.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-card border border-borderWarm">
+                        <h3 class="font-semibold text-ink text-base mb-1.5">First-Principles Problem Framing</h3>
+                        <p class="text-sm text-muted leading-relaxed">Translating mathematical formulations, schema drift, and model trade-offs into actionable engineering decisions.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-card border border-borderWarm">
+                        <h3 class="font-semibold text-ink text-base mb-1.5">Production Debugging &amp; Reliability</h3>
+                        <p class="text-sm text-muted leading-relaxed">Collaborating across data, DevOps, and product stakeholders to monitor pipelines and harden ingestion workflows.</p>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-card border border-borderWarm">
+                        <h3 class="font-semibold text-ink text-base mb-1.5">Cross-Disciplinary Communication</h3>
+                        <p class="text-sm text-muted leading-relaxed">Writing clear documentation, visual explainers, and walkthroughs for both technical reviewers and non-technical teams.</p>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Languages -->
+                <div data-skill-panel="languages" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-6 rounded-2xl bg-card border border-borderWarm">
+                        <div class="font-semibold text-ink text-base">Arabic</div>
+                        <div class="text-sm text-accent font-mono mt-1">Native / Bilingual</div>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-card border border-borderWarm">
+                        <div class="font-semibold text-ink text-base">French</div>
+                        <div class="text-sm text-accent font-mono mt-1">Fluent (Academic &amp; Technical)</div>
+                    </div>
+                    <div class="p-6 rounded-2xl bg-card border border-borderWarm">
+                        <div class="font-semibold text-ink text-base">English</div>
+                        <div class="text-sm text-accent font-mono mt-1">Professional Working Proficiency</div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Certificates -->
+                <div data-skill-panel="certificates" class="hidden space-y-4">
+                    <div class="p-6 rounded-2xl bg-card border border-borderWarm flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <div class="font-semibold text-ink text-base">Womanium Quantum + AI — Naval Nuclear Laboratory Challenge</div>
+                            <div class="text-sm text-muted mt-1">Team challenge win (contributed physics modeling for quantum-AI seismic inversion); public archives linked on GitHub.</div>
+                        </div>
+                        <a href="https://github.com/Latrechesara" target="_blank" rel="noopener noreferrer" class="text-xs font-mono px-3.5 py-2 rounded-lg border border-borderWarm hover:border-accent text-accent hover:bg-accentSoft transition-colors">
+                            GitHub Archive
+                        </a>
+                    </div>
+                    <p class="text-xs text-muted font-mono">
+                        Only confirmed recognitions and public archives are listed here; add credential URLs as additional certificates are verified.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. PROJECTS (FILTERABLE 2-COLUMN GRID) -->
+        <section id="projects" class="band-b border-b border-borderWarm scroll-mt-16">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+                <div class="flex items-center gap-3.5 mb-7">
+                    <span class="w-9 h-9 rounded-full bg-accent text-accentInk font-bold text-base flex items-center justify-center shrink-0">5</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Projects</h2>
+                </div>
+
+                <div id="filter-pills" class="flex flex-wrap items-center gap-2 mb-8"></div>
+                <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </div>
+        </section>
+
+        <!-- 6. CONTACT (2-COLUMN LAYOUT) -->
+        <section id="contact" class="band-a scroll-mt-16">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+                <div class="flex items-center gap-3.5 mb-8">
+                    <span class="w-9 h-9 rounded-full bg-accent text-accentInk font-bold text-base flex items-center justify-center shrink-0">6</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Contact</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5 bg-card border border-borderWarm rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold text-ink mb-1.5">Get In Touch</h3>
+                            <p class="text-sm text-muted mb-7">Feel free to reach out to me directly.</p>
+
+                            <div class="space-y-5">
+                                <div class="flex items-start gap-3.5">
+                                    <span class="w-9 h-9 rounded-lg bg-accentSoft text-accent flex items-center justify-center shrink-0 mt-0.5">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        </svg>
+                                    </span>
+                                    <div>
+                                        <div class="text-sm font-semibold text-ink">Location</div>
+                                        <div class="text-sm text-muted">Algiers, Algeria</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-3.5">
+                                    <span class="w-9 h-9 rounded-lg bg-accentSoft text-accent flex items-center justify-center shrink-0 mt-0.5">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                        </svg>
+                                    </span>
+                                    <div>
+                                        <div class="text-sm font-semibold text-ink">Email</div>
+                                        <a href="mailto:latreche.sara93@gmail.com" onclick="handleCopy('latreche.sara93@gmail.com', 'Email address copied!')" class="text-sm text-muted hover:text-accent transition-colors text-left">
+                                            latreche.sara93@gmail.com
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-3.5">
+                                    <span class="w-9 h-9 rounded-lg bg-accentSoft text-accent flex items-center justify-center shrink-0 mt-0.5">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                                        </svg>
+                                    </span>
+                                    <div>
+                                        <div class="text-sm font-semibold text-ink">Blog &amp; Profiles</div>
+                                        <div class="flex flex-wrap gap-3 text-sm text-muted mt-0.5">
+                                            <a href="https://mern-blog-inac.vercel.app/" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">Blog</a>
+                                            <span>&middot;</span>
+                                            <a href="https://github.com/Latrechesara" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">GitHub</a>
+                                            <span>&middot;</span>
+                                            <a href="https://www.linkedin.com/in/sara-latreche-aa18b12a6" target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">LinkedIn</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-card border border-borderWarm rounded-2xl p-6 sm:p-8">
+                        <h3 class="text-xl font-bold text-ink mb-1.5">Send Me a Message</h3>
+                        <p class="text-sm text-muted mb-6">I'll get back to you as soon as possible.</p>
+
+                        <form id="contact-form" action="mailto:latreche.sara93@gmail.com" method="POST" enctype="text/plain" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="name" class="block text-xs font-semibold text-ink mb-1.5">Your Name</label>
+                                    <input id="name" name="name" type="text" required placeholder="Your name" class="w-full px-3.5 py-2.5 rounded-lg bg-bg border border-borderWarm focus:border-accent focus:outline-none text-sm text-ink placeholder:text-muted/60 transition-colors">
+                                </div>
+                                <div>
+                                    <label for="email" class="block text-xs font-semibold text-ink mb-1.5">Your Email</label>
+                                    <input id="email" name="email" type="email" required placeholder="email@example.com" class="w-full px-3.5 py-2.5 rounded-lg bg-bg border border-borderWarm focus:border-accent focus:outline-none text-sm text-ink placeholder:text-muted/60 transition-colors">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="subject" class="block text-xs font-semibold text-ink mb-1.5">Subject</label>
+                                <input id="subject" name="subject" type="text" required placeholder="How can I help you?" class="w-full px-3.5 py-2.5 rounded-lg bg-bg border border-borderWarm focus:border-accent focus:outline-none text-sm text-ink placeholder:text-muted/60 transition-colors">
+                            </div>
+
+                            <div>
+                                <label for="message" class="block text-xs font-semibold text-ink mb-1.5">Message</label>
+                                <textarea id="message" name="body" rows="4" required placeholder="Your message here..." class="w-full px-3.5 py-2.5 rounded-lg bg-bg border border-borderWarm focus:border-accent focus:outline-none text-sm text-ink placeholder:text-muted/60 resize-y transition-colors"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 rounded-lg bg-accent hover:bg-accentHover text-accentInk font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                                </svg>
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="band-b border-t border-borderWarm py-8">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <a href="#" class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-accentSoft border border-borderWarm flex items-center justify-center">
+                        <svg class="w-5 h-5" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <circle cx="20" cy="17.5" r="8.2" fill="#FBBF24"/>
+                            <circle cx="17.1" cy="16.5" r="1.15" fill="#1A1614"/>
+                            <circle cx="22.9" cy="16.5" r="1.15" fill="#1A1614"/>
+                            <path d="M18.4 18.7L20 21.1L21.6 18.7H18.4Z" fill="#D9822B"/>
+                            <path d="M9.5 23.5L13.2 21.1L16.5 23.8L20 21.2L23.5 23.8L26.8 21.1L30.5 23.5C30.5 30.2 26.2 34.5 20 34.5C13.8 34.5 9.5 30.2 9.5 23.5Z" fill="#F5F0EB" stroke="#2D2722" stroke-width="1.4" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span class="font-bold text-ink text-sm">Sara<span class="text-accent">.L</span></span>
+                </a>
+                <p class="text-xs text-muted">&copy; 2026 Sara Latreche &middot; Algiers, Algeria</p>
+            </div>
+        </footer>
+    </main>
+
+    <!-- PROJECT DETAILS MODAL -->
+    <div id="case-modal" class="modal-hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm transition-all duration-200">
+        <div class="modal-panel w-full max-w-2xl rounded-3xl overflow-hidden max-h-[88vh] flex flex-col">
+            <div class="p-6 pb-4 border-b border-borderWarm flex items-start justify-between gap-4">
+                <div>
+                    <span id="modal-tag" class="font-mono text-[11px] uppercase tracking-widest text-accent block mb-1">Project</span>
+                    <h3 id="modal-title" class="text-2xl font-semibold text-ink">Project Title</h3>
+                </div>
+                <button onclick="closeCaseStudy()" aria-label="Close modal" class="w-9 h-9 rounded-full bg-bg border border-borderWarm hover:border-accent flex items-center justify-center text-muted hover:text-ink cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 overflow-y-auto space-y-5 text-sm text-muted leading-relaxed"></div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-[60] opacity-0 translate-y-[-8px] transition-all duration-300 px-4 py-2 rounded-full bg-card border border-accent/40 shadow-lg font-mono text-xs text-accent">
+        Copied
+    </div>
+
+    <script>
+        /**
+         * Dark / Light Mode Toggle with localStorage persistence
+         */
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            try {
+                localStorage.setItem('sara-theme', isDark ? 'dark' : 'light');
+            } catch (e) {}
+            showToast(isDark ? 'Dark mode enabled' : 'Light mode enabled');
+        }
+
+        (function initTheme() {
+            try {
+                const saved = localStorage.getItem('sara-theme');
+                if (saved === 'light') {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+
+        /**
+         * Interactive 3D Mesh Constellation Canvas (Yellow / Amber / Gold)
+         */
+        const nnCanvas = document.getElementById('nn-canvas');
+        const nnCtx = nnCanvas.getContext('2d');
+        let nnPlaying = true;
+        let nnPointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+        let nnNodes = [];
+        let nnEdges = [];
+        let nnTriangles = [];
+        let nnPulses = [];
+        let nnTime = 0;
+
+        function buildNeuralNetwork() {
+            const nodeCount = 52;
+            nnNodes = [];
+            nnEdges = [];
+            nnTriangles = [];
+            nnPulses = [];
+
+            for (let i = 0; i < nodeCount; i++) {
+                const yNorm = 1 - (i / (nodeCount - 1)) * 2;
+                const radiusAtY = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
+                const theta = i * 2.39996323;
+                const r = 190 + ((i * 29) % 85) - 42;
+
+                nnNodes.push({
+                    baseX: Math.cos(theta) * radiusAtY * r * 1.35,
+                    baseY: yNorm * r * 0.85,
+                    baseZ: Math.sin(theta) * radiusAtY * r,
+                    driftPhase: i * 0.73,
+                    driftAmp: 4.5 + (i % 4) * 1.4,
+                    hub: i % 8 === 0
+                });
+            }
+
+            const maxDist = 155;
+            const edgeSet = new Set();
+            const adjacency = Array.from({ length: nodeCount }, () => []);
+
+            for (let i = 0; i < nodeCount; i++) {
+                const neighbors = [];
+                for (let j = 0; j < nodeCount; j++) {
+                    if (i === j) continue;
+                    const dist = Math.hypot(
+                        nnNodes[i].baseX - nnNodes[j].baseX,
+                        nnNodes[i].baseY - nnNodes[j].baseY,
+                        nnNodes[i].baseZ - nnNodes[j].baseZ
+                    );
+                    if (dist < maxDist) neighbors.push({ j, dist });
+                }
+                neighbors.sort((a, b) => a.dist - b.dist);
+                neighbors.slice(0, 4).forEach(({ j, dist }) => {
+                    const a = Math.min(i, j);
+                    const b = Math.max(i, j);
+                    const key = `${a}-${b}`;
+                    if (!edgeSet.has(key)) {
+                        edgeSet.add(key);
+                        nnEdges.push({ from: a, to: b, dist });
+                        adjacency[a].push(b);
+                        adjacency[b].push(a);
+                    }
+                });
+            }
+
+            const triSet = new Set();
+            for (let i = 0; i < nodeCount; i++) {
+                const adj = adjacency[i];
+                for (let a = 0; a < adj.length; a++) {
+                    for (let b = a + 1; b < adj.length; b++) {
+                        const n1 = adj[a];
+                        const n2 = adj[b];
+                        if (adjacency[n1].includes(n2)) {
+                            const tri = [i, n1, n2].sort((x, y) => x - y);
+                            const key = tri.join('-');
+                            if (!triSet.has(key) && nnTriangles.length < 36) {
+                                triSet.add(key);
+                                nnTriangles.push(tri);
+                            }
+                        }
+                    }
+                }
+            }
+
+            const pulseCount = Math.min(18, nnEdges.length);
+            for (let p = 0; p < pulseCount; p++) {
+                nnPulses.push({
+                    edgeIdx: Math.floor((p / pulseCount) * nnEdges.length),
+                    t: (p * 0.37) % 1,
+                    speed: 0.0028 + (p % 5) * 0.001
+                });
+            }
+        }
+
+        function resizeNNCanvas() {
+            const rect = nnCanvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            nnCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            nnCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            nnCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function project3D(x, y, z, yaw, pitch, width, height) {
+            const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+            const x1 = x * cosY - z * sinY;
+            const z1 = x * sinY + z * cosY;
+
+            const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
+            const y2 = y * cosX - z1 * sinX;
+            const z2 = y * sinX + z1 * cosX;
+
+            const fov = 560;
+            const scale = fov / (fov + z2 + 300);
+            const centerX = width >= 768 ? width * 0.68 : width * 0.55;
+            return {
+                sx: centerX + x1 * scale,
+                sy: height * 0.5 + y2 * scale,
+                scale,
+                z: z2
+            };
+        }
+
+        function renderNNFrame() {
+            const rect = nnCanvas.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            const isDark = document.documentElement.classList.contains('dark');
+
+            nnCtx.clearRect(0, 0, w, h);
+
+            if (nnPlaying) nnTime += 0.0045;
+            nnPointer.x += (nnPointer.targetX - nnPointer.x) * 0.04;
+            nnPointer.y += (nnPointer.targetY - nnPointer.y) * 0.04;
+
+            const yaw = nnTime * 0.28 + nnPointer.x * 0.22;
+            const pitch = 0.22 + Math.sin(nnTime * 0.35) * 0.1 + nnPointer.y * 0.16;
+
+            const projected = nnNodes.map((node) => {
+                const dx = Math.sin(nnTime * 1.1 + node.driftPhase) * node.driftAmp;
+                const dy = Math.cos(nnTime * 0.9 + node.driftPhase * 1.3) * node.driftAmp;
+                return project3D(node.baseX + dx, node.baseY + dy, node.baseZ, yaw, pitch, w, h);
+            });
+
+            // Subtle triangulated facets
+            const sortedTris = nnTriangles
+                .map((tri) => {
+                    const a = projected[tri[0]], b = projected[tri[1]], c = projected[tri[2]];
+                    return { tri, avgZ: (a.z + b.z + c.z) / 3 };
+                })
+                .sort((a, b) => b.avgZ - a.avgZ);
+
+            sortedTris.forEach(({ tri, avgZ }) => {
+                const a = projected[tri[0]], b = projected[tri[1]], c = projected[tri[2]];
+                const depthFactor = Math.max(0.15, Math.min(1, (avgZ + 220) / 440));
+                const alpha = isDark ? 0.015 + depthFactor * 0.03 : 0.012 + depthFactor * 0.024;
+                nnCtx.fillStyle = isDark ? `rgba(232, 168, 86, ${alpha})` : `rgba(200, 121, 30, ${alpha})`;
+                nnCtx.beginPath();
+                nnCtx.moveTo(a.sx, a.sy);
+                nnCtx.lineTo(b.sx, b.sy);
+                nnCtx.lineTo(c.sx, c.sy);
+                nnCtx.closePath();
+                nnCtx.fill();
+            });
+
+            // Soft low-opacity edges
+            nnEdges.forEach((edge) => {
+                const a = projected[edge.from], b = projected[edge.to];
+                const avgScale = (a.scale + b.scale) * 0.5;
+                const distFactor = 1 - Math.min(1, edge.dist / 160);
+                const alpha = Math.max(0.04, Math.min(0.28, avgScale * distFactor * 0.34));
+                nnCtx.strokeStyle = isDark ? `rgba(251, 191, 36, ${alpha})` : `rgba(180, 105, 24, ${alpha * 0.8})`;
+                nnCtx.lineWidth = Math.max(0.5, avgScale * 0.9);
+                nnCtx.beginPath();
+                nnCtx.moveTo(a.sx, a.sy);
+                nnCtx.lineTo(b.sx, b.sy);
+                nnCtx.stroke();
+            });
+
+            // Slow subtle pulses
+            nnPulses.forEach((pulse) => {
+                if (nnPlaying) {
+                    pulse.t += pulse.speed;
+                    if (pulse.t > 1) {
+                        pulse.t = 0;
+                        pulse.edgeIdx = (pulse.edgeIdx + 7) % nnEdges.length;
+                    }
+                }
+                const edge = nnEdges[pulse.edgeIdx];
+                if (!edge) return;
+                const a = projected[edge.from], b = projected[edge.to];
+                const px = a.sx + (b.sx - a.sx) * pulse.t;
+                const py = a.sy + (b.sy - a.sy) * pulse.t;
+                const r = Math.max(1.2, 2.2 * ((a.scale + b.scale) * 0.5));
+                nnCtx.fillStyle = isDark ? 'rgba(253, 230, 138, 0.55)' : 'rgba(200, 121, 30, 0.42)';
+                nnCtx.beginPath();
+                nnCtx.arc(px, py, r, 0, Math.PI * 2);
+                nnCtx.fill();
+            });
+
+            // Depth-sorted subtle nodes
+            const order = projected.map((p, idx) => ({ p, idx })).sort((a, b) => b.p.z - a.p.z);
+            order.forEach(({ p, idx }) => {
+                const node = nnNodes[idx];
+                const pulseGlow = 0.5 + 0.5 * Math.sin(nnTime * 2.0 + node.driftPhase);
+                const radius = Math.max(1.6, (node.hub ? 3.8 : 2.5) * p.scale);
+
+                nnCtx.fillStyle = isDark
+                    ? `rgba(251, 191, 36, ${0.06 + pulseGlow * 0.08})`
+                    : `rgba(200, 121, 30, ${0.04 + pulseGlow * 0.06})`;
+                nnCtx.beginPath();
+                nnCtx.arc(p.sx, p.sy, radius * 2.1, 0, Math.PI * 2);
+                nnCtx.fill();
+
+                nnCtx.fillStyle = isDark
+                    ? `rgba(251, 191, 36, ${0.38 + pulseGlow * 0.22})`
+                    : `rgba(180, 105, 24, ${0.28 + pulseGlow * 0.16})`;
+                nnCtx.beginPath();
+                nnCtx.arc(p.sx, p.sy, radius, 0, Math.PI * 2);
+                nnCtx.fill();
+            });
+
+            requestAnimationFrame(renderNNFrame);
+        }
+
+        function updatePointerFromClient(clientX, clientY) {
+            const hero = document.getElementById('hero');
+            if (!hero) return;
+            const rect = hero.getBoundingClientRect();
+            nnPointer.targetX = ((clientX - rect.left) / rect.width - 0.5) * 2;
+            nnPointer.targetY = ((clientY - rect.top) / rect.height - 0.5) * 2;
+        }
+
+        const heroSection = document.getElementById('hero');
+        if (heroSection) {
+            heroSection.addEventListener('mousemove', (e) => updatePointerFromClient(e.clientX, e.clientY));
+            heroSection.addEventListener('mouseleave', () => { nnPointer.targetX = 0; nnPointer.targetY = 0; });
+            heroSection.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) updatePointerFromClient(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+        }
+
+        /**
+         * Skills Stack & Logos with SVG fallback
+         */
+        const dataStack = [
+            { name: 'Python', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg' },
+            { name: 'Kafka', icon: 'https://cdn.simpleicons.org/apachekafka/E8A856' },
+            { name: 'ClickHouse', icon: 'https://cdn.simpleicons.org/clickhouse/E8A856' },
+            { name: 'DuckDB', icon: 'https://cdn.simpleicons.org/duckdb/E8A856' },
+            { name: 'dbt', icon: 'https://cdn.simpleicons.org/dbt/E8A856' },
+            { name: 'Docker', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg' },
+            { name: 'Kubernetes', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg' },
+            { name: 'Grafana', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/grafana/grafana-original.svg' },
+            { name: 'PostgreSQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg' },
+            { name: 'AWS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
+            { name: 'BigQuery', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/googlecloud/googlecloud-original.svg' },
+            { name: 'Git', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg' }
+        ];
+
+        const aiStack = [
+            { name: 'PyTorch', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pytorch/pytorch-original.svg' },
+            { name: 'TensorFlow', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tensorflow/tensorflow-original.svg' },
+            { name: 'Scikit-learn', icon: 'https://cdn.simpleicons.org/scikitlearn/E8A856' },
+            { name: 'Hugging Face', icon: 'https://cdn.simpleicons.org/huggingface/E8A856' },
+            { name: 'FastAPI', icon: 'https://cdn.simpleicons.org/fastapi/E8A856' },
+            { name: 'Qiskit', icon: 'https://cdn.simpleicons.org/qiskit/E8A856' },
+            { name: 'OpenCV', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/opencv/opencv-original.svg' },
+            { name: 'React', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg' },
+            { name: 'Next.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg' },
+            { name: 'Node.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg' },
+            { name: 'Plotly', icon: 'https://cdn.simpleicons.org/plotly/E8A856' },
+            { name: 'LaTeX', icon: 'https://cdn.simpleicons.org/latex/E8A856' }
+        ];
+
+        function renderLogoTiles(targetId, items) {
+            const el = document.getElementById(targetId);
+            el.innerHTML = items.map(item => `
+                <div class="flex items-center gap-2.5 p-3 rounded-xl bg-card border border-borderWarm hover:border-accent/60 transition-colors">
+                    <img src="${item.icon}" alt="${item.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" class="w-5 h-5 shrink-0 object-contain">
+                    <span style="display:none" class="w-5 h-5 rounded-md bg-accentSoft text-accent font-mono text-[10px] font-bold items-center justify-center shrink-0">${item.name.slice(0, 2).toUpperCase()}</span>
+                    <span class="text-xs sm:text-sm font-medium text-ink truncate">${item.name}</span>
+                </div>
+            `).join('');
+        }
+
+        // Skills & Certificates Tabs
+        (function initSkillTabs() {
+            const tabs = document.querySelectorAll('.skill-tab');
+            const panels = document.querySelectorAll('[data-skill-panel]');
+            tabs.forEach((tab) => {
+                tab.addEventListener('click', () => {
+                    const target = tab.dataset.skillTab;
+                    tabs.forEach((t) => {
+                        const active = t === tab;
+                        t.setAttribute('aria-selected', String(active));
+                        t.classList.toggle('bg-accent', active);
+                        t.classList.toggle('text-accentInk', active);
+                        t.classList.toggle('text-muted', !active);
+                    });
+                    panels.forEach((p) => {
+                        p.classList.toggle('hidden', p.dataset.skillPanel !== target);
+                    });
+                });
+            });
+        })();
+
+        /**
+         * Adaptive SVG Banners & Filterable Projects Grid
+         */
+        function getBannerSvg(id) {
+            const banners = {
+                dzgov: `
+                    <svg viewBox="0 0 600 210" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="600" height="210" fill="var(--bg)"/>
+                        <rect x="30" y="38" width="250" height="62" rx="12" fill="var(--card)" stroke="var(--accent)" stroke-opacity="0.6"/>
+                        <text x="50" y="63" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1">DZ-GOV AGENTIC RAG</text>
+                        <text x="50" y="85" fill="var(--text)" font-family="Inter, sans-serif" font-weight="600" font-size="14">Legal &amp; Admin Texts</text>
+                        <line x1="280" y1="69" x2="320" y2="105" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/>
+                        <rect x="320" y="106" width="250" height="62" rx="12" fill="var(--card)" stroke="var(--terra)" stroke-opacity="0.7"/>
+                        <text x="340" y="131" fill="var(--terra)" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1">CITATION GROUNDING</text>
+                        <text x="340" y="153" fill="var(--text)" font-family="Inter, sans-serif" font-weight="600" font-size="14">Darija · French · Arabic</text>
+                    </svg>`,
+                weather: `
+                    <svg viewBox="0 0 600 210" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="600" height="210" fill="var(--bg)"/>
+                        <path d="M0 155 Q90 120 180 140 T360 115 T540 130 L600 120 L600 210 L0 210 Z" fill="var(--accent)" fill-opacity="0.14"/>
+                        <path d="M0 155 Q90 120 180 140 T360 115 T540 130 L600 120" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+                        <text x="28" y="44" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.5">KAFKA (KRAFT) -> CLICKHOUSE</text>
+                        <text x="28" y="78" fill="var(--text)" font-family="Inter, sans-serif" font-weight="700" font-size="24">24.6°C · Algiers</text>
+                        <text x="28" y="102" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="11">REAL-TIME STREAM · DOCKER COMPOSE</text>
+                    </svg>`,
+                northwind: `
+                    <svg viewBox="0 0 600 210" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="600" height="210" fill="var(--bg)"/>
+                        <g font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                            <rect x="35" y="78" width="96" height="54" rx="10" fill="var(--card)" stroke="var(--terra)" stroke-opacity="0.7"/>
+                            <text x="83" y="109" fill="var(--text)">MySQL</text>
+                            <line x1="131" y1="105" x2="173" y2="105" stroke="var(--accent)" stroke-width="2"/>
+                            <rect x="173" y="78" width="96" height="54" rx="10" fill="var(--card)" stroke="var(--accent)" stroke-opacity="0.7"/>
+                            <text x="221" y="109" fill="var(--accent)">DuckDB</text>
+                            <line x1="269" y1="105" x2="311" y2="105" stroke="var(--accent)" stroke-width="2"/>
+                            <rect x="311" y="62" width="118" height="86" rx="10" fill="var(--accent)" fill-opacity="0.14" stroke="var(--accent)"/>
+                            <text x="370" y="109" fill="var(--text)">dbt Layers</text>
+                            <line x1="429" y1="105" x2="470" y2="105" stroke="var(--accent)" stroke-width="2"/>
+                            <rect x="470" y="78" width="95" height="54" rx="10" fill="var(--card)" stroke="var(--terra)" stroke-opacity="0.7"/>
+                            <text x="517" y="109" fill="var(--text)">CI/CD</text>
+                        </g>
+                    </svg>`,
+                astro: `
+                    <svg viewBox="0 0 600 210" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="600" height="210" fill="var(--bg)"/>
+                        <circle cx="470" cy="105" r="66" fill="none" stroke="var(--accent)" stroke-opacity="0.25"/>
+                        <circle cx="470" cy="105" r="18" fill="#FBBF24"/>
+                        <text x="30" y="76" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.5">PHOTOMETRIC REDSHIFT</text>
+                        <text x="30" y="114" fill="var(--text)" font-family="Inter, sans-serif" font-weight="800" font-size="32">ASTRO.AI</text>
+                        <text x="30" y="142" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="11">AI FOR SCIENCE · ML / AI</text>
+                    </svg>`,
+                churn: `
+                    <svg viewBox="0 0 600 210" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="600" height="210" fill="var(--bg)"/>
+                        <text x="32" y="42" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="11">LOCAL SHAP ATTRIBUTION</text>
+                        <rect x="160" y="64" width="220" height="18" rx="4" fill="var(--terra)" fill-opacity="0.85"/>
+                        <rect x="160" y="96" width="145" height="18" rx="4" fill="var(--terra)" fill-opacity="0.55"/>
+                        <rect x="70" y="128" width="90" height="18" rx="4" fill="#FBBF24" fill-opacity="0.85"/>
+                        <line x1="160" y1="54" x2="160" y2="165" stroke="var(--text)" stroke-opacity="0.35" stroke-width="1.5"/>
+                    </svg>`,
+                bike: `
+                    <svg viewBox="0 0 600 210" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="600" height="210" fill="var(--bg)"/>
+                        <text x="28" y="42" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.2">URBAN MOBILITY · WALK-FORWARD CV</text>
+                        <path d="M28 158 L95 142 L160 148 L230 112 L300 124 L375 84 L450 96 L525 66 L572 78 L572 175 L28 175 Z" fill="var(--accent)" fill-opacity="0.12"/>
+                        <path d="M28 158 L95 142 L160 148 L230 112 L300 124 L375 84 L450 96 L525 66 L572 78" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+                        <path d="M375 72 L450 82 L525 50 L572 60" fill="none" stroke="var(--terra)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                        <path d="M375 96 L450 110 L525 82 L572 96" fill="none" stroke="var(--terra)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                        <text x="28" y="76" fill="var(--text)" font-family="Inter, sans-serif" font-weight="700" font-size="22">London Bike Demand</text>
+                        <text x="28" y="98" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="11">CATBOOST · CONFIDENCE INTERVALS · SHAP</text>
+                    </svg>`,
+                fashion: `
+                    <svg viewBox="0 0 600 210" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="600" height="210" fill="var(--bg)"/>
+                        <g font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                            <rect x="40" y="66" width="120" height="78" rx="12" fill="var(--card)" stroke="var(--border)"/>
+                            <text x="100" y="109" fill="var(--text)">TensorFlow</text>
+                            <line x1="160" y1="105" x2="235" y2="105" stroke="#FBBF24" stroke-width="2"/>
+                            <rect x="235" y="66" width="130" height="78" rx="12" fill="var(--accentSoft)" stroke="var(--accent)"/>
+                            <text x="300" y="109" fill="var(--accent)">FastAPI</text>
+                            <line x1="365" y1="105" x2="440" y2="105" stroke="#FBBF24" stroke-width="2"/>
+                            <rect x="440" y="66" width="120" height="78" rx="12" fill="var(--card)" stroke="var(--terra)"/>
+                            <text x="500" y="109" fill="var(--text)">Jinja2 UI</text>
+                        </g>
+                    </svg>`,
+                yassir: `
+                    <svg viewBox="0 0 600 210" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="600" height="210" fill="var(--bg)"/>
+                        <text x="28" y="44" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.2">COM.YASSIR.PASSENGER · DZIRIBERT</text>
+                        <text x="28" y="80" fill="var(--text)" font-family="Inter, sans-serif" font-weight="700" font-size="24">Sentiment Intelligence</text>
+                        <text x="28" y="104" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="11">DARIJA · FRENCH · ARABIC · ARABIZI</text>
+                        <rect x="28" y="128" width="210" height="16" rx="8" fill="var(--accent)" fill-opacity="0.85"/>
+                        <rect x="246" y="128" width="120" height="16" rx="8" fill="var(--muted)" fill-opacity="0.45"/>
+                        <rect x="374" y="128" width="90" height="16" rx="8" fill="var(--terra)" fill-opacity="0.85"/>
+                    </svg>`,
+                hrgcp: `
+                    <svg viewBox="0 0 600 210" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="600" height="210" fill="var(--bg)"/>
+                        <text x="28" y="42" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.2">END-TO-END GCP PIPELINE</text>
+                        <g font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">
+                            <rect x="26" y="82" width="102" height="58" rx="10" fill="var(--card)" stroke="var(--accent)" stroke-opacity="0.6"/>
+                            <text x="77" y="115" fill="var(--text)">Streamlit</text>
+                            <line x1="128" y1="111" x2="152" y2="111" stroke="var(--accent)" stroke-width="2"/>
+                            <rect x="152" y="82" width="102" height="58" rx="10" fill="var(--card)" stroke="var(--terra)" stroke-opacity="0.6"/>
+                            <text x="203" y="115" fill="var(--text)">GCS + Run</text>
+                            <line x1="254" y1="111" x2="278" y2="111" stroke="var(--accent)" stroke-width="2"/>
+                            <rect x="278" y="72" width="130" height="78" rx="10" fill="var(--accentSoft)" stroke="var(--accent)"/>
+                            <text x="343" y="108" fill="var(--accent)">BigQuery</text>
+                            <text x="343" y="126" fill="var(--muted)">SQL · 2 Tables</text>
+                            <line x1="408" y1="111" x2="432" y2="111" stroke="var(--accent)" stroke-width="2"/>
+                            <rect x="432" y="82" width="142" height="58" rx="10" fill="var(--card)" stroke="var(--terra)" stroke-opacity="0.6"/>
+                            <text x="503" y="115" fill="var(--text)">Looker Studio</text>
+                        </g>
+                    </svg>`,
+                mcp: `
+                    <svg viewBox="0 0 600 210" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="600" height="210" fill="var(--bg)"/>
+                        <g font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                            <rect x="40" y="68" width="142" height="72" rx="12" fill="var(--card)" stroke="var(--accent)" stroke-opacity="0.5"/>
+                            <text x="111" y="109" fill="var(--text)">Claude</text>
+                            <line x1="182" y1="104" x2="229" y2="104" stroke="#FBBF24" stroke-width="2"/>
+                            <rect x="229" y="68" width="142" height="72" rx="12" fill="var(--accentSoft)" stroke="var(--accent)"/>
+                            <text x="300" y="109" fill="var(--accent)">MCP Server</text>
+                            <line x1="371" y1="104" x2="418" y2="104" stroke="var(--terra)" stroke-width="2"/>
+                            <rect x="418" y="68" width="142" height="72" rx="12" fill="var(--card)" stroke="var(--terra)"/>
+                            <text x="489" y="109" fill="var(--text)">MySQL</text>
+                        </g>
+                    </svg>`
+            };
+            return banners[id] || banners.weather;
+        }
+
+        const projectsData = [
+            {
+                id: 'dzgov',
+                title: 'dz-gov-agentic-rag',
+                categories: ['Highlights', 'RAG & LLMs'],
+                badges: [{ label: 'Highlights', tone: 'amber' }, { label: 'RAG', tone: 'terra' }],
+                description: 'Agentic RAG over Algerian legal and administrative texts featuring multilingual, code-switched Darija, French, and Arabic citation grounding.',
+                tech: ['Agentic RAG', 'Darija / FR / AR', 'Citations', 'LLMs'],
+                architecture: 'Algerian Legal & Admin Corpus → Multilingual Retrieval → Agentic Routing → Cited Answer (Darija / FR / AR)',
+                github: 'https://github.com/Latrechesara/dz-gov-agentic-rag/tree/main'
+            },
+            {
+                id: 'weather',
+                title: 'RealTime-Algeria-Weather-Pipeline',
+                categories: ['Highlights', 'Data Engineering'],
+                badges: [{ label: 'Highlights', tone: 'amber' }, { label: 'Data Eng', tone: 'terra' }],
+                description: 'Real-time weather streaming pipeline with Kafka (KRaft) streaming into ClickHouse, orchestrated with Docker Compose and visualized in Plotly Dash.',
+                tech: ['Kafka (KRaft)', 'ClickHouse', 'Docker Compose', 'Plotly Dash'],
+                architecture: 'OpenWeather API → Kafka (KRaft) → ClickHouse → Plotly Dash',
+                github: 'https://github.com/Latrechesara/RealTime-Algeria-Weather-Pipeline/tree/main'
+            },
+            {
+                id: 'northwind',
+                title: 'Northwind Data Warehouse (dbt)',
+                categories: ['Highlights', 'Data Engineering'],
+                badges: [{ label: 'Highlights', tone: 'amber' }, { label: 'Data Eng', tone: 'terra' }],
+                description: 'Automated data warehouse built with MySQL, DuckDB, and dbt staging, intermediate, and mart layers, featuring YAML-defined charts and DevOps/CI-CD.',
+                tech: ['MySQL', 'DuckDB', 'dbt', 'CI/CD'],
+                architecture: 'MySQL → DuckDB → dbt (staging / intermediate / mart) → YAML Charts & CI/CD',
+                github: 'https://github.com/Latrechesara/building_data_warehouse'
+            },
+            {
+                id: 'churn',
+                title: 'Telecom Churn Intelligence',
+                categories: ['ML / AI'],
+                badges: [{ label: 'ML / AI', tone: 'amber' }],
+                description: 'End-to-end EDA-to-prediction retention flow powered by a tuned RBF-kernel SVM and SHAP explainability.',
+                tech: ['RBF SVM', 'SHAP', 'Scikit-learn', 'EDA'],
+                architecture: 'EDA → Feature Engineering → RBF-kernel SVM → SHAP Explainability → Retention Predictions',
+                github: 'https://github.com/Latrechesara/Real_world_Machine_Learning_Project/tree/main/churn_app'
+            },
+            {
+                id: 'astro',
+                title: 'Astro AI RedShift',
+                categories: ['Highlights', 'AI for Science', 'ML / AI'],
+                badges: [{ label: 'AI for Science', tone: 'terra' }, { label: 'ML / AI', tone: 'amber' }],
+                description: 'Photometric redshift estimation dashboard categorizing astronomical spectra using machine learning.',
+                tech: ['Photometric Redshift', 'ML / AI', 'Dashboard', 'AI for Science'],
+                architecture: 'Astronomical Catalog → Feature Engineering → ML Redshift Model → Interactive Dashboard',
+                github: 'https://github.com/Latrechesara/Astro-AI-Redshift'
+            },
+            {
+                id: 'bike',
+                title: 'London Bike-Sharing Demand Forecasting',
+                categories: ['ML / AI'],
+                badges: [{ label: 'ML / AI', tone: 'amber' }],
+                description: 'Urban Mobility Challenge forecasting pipeline built with CatBoost, lag and rolling features, Walk-Forward CV, confidence intervals, and SHAP.',
+                tech: ['CatBoost', 'Walk-Forward CV', 'SHAP', 'Time Series'],
+                architecture: 'Urban Mobility Data → Lag & Rolling Features → CatBoost + Walk-Forward CV → Confidence Intervals & SHAP',
+                github: 'https://github.com/Latrechesara/Real_world_Machine_Learning_Project/blob/main/london_bike_sharing/EDA_AND_model_training.ipynb'
+            },
+            {
+                id: 'fashion',
+                title: 'Fashion-MNIST FastAPI Web App',
+                categories: ['ML / AI', 'Computer Vision', 'Web App'],
+                badges: [{ label: 'CV', tone: 'terra' }, { label: 'Web App', tone: 'amber' }],
+                description: 'Apparel classification web app built with FastAPI, TensorFlow, and Jinja2 templates, deployed with a live demo on Render.',
+                tech: ['FastAPI', 'TensorFlow', 'Jinja2', 'Render'],
+                architecture: 'Image Upload → TensorFlow Preprocessing & CNN → FastAPI → Jinja2 Web UI',
+                github: 'https://github.com/Latrechesara/fashion-mnist',
+                demo: 'https://fashion-mnist-2-szpk.onrender.com/'
+            },
+            {
+                id: 'yassir',
+                title: 'Yassir Sentiment Intelligence (DziriBERT)',
+                categories: ['Highlights', 'ML / AI', 'RAG & LLMs'],
+                badges: [{ label: 'NLP', tone: 'amber' }, { label: 'DziriBERT', tone: 'terra' }],
+                description: 'Sentiment analysis dashboard over Google Play com.yassir.passenger reviews handling Darija, French, Arabic, and Arabizi code-switching with DziriBERT.',
+                tech: ['DziriBERT', 'NLP', 'Code-Switching', 'Dashboard'],
+                architecture: 'Google Play Reviews (com.yassir.passenger) → Darija/FR/AR/Arabizi Preprocessing → DziriBERT → Sentiment Dashboard',
+                github: 'https://github.com/Latrechesara/yassir-sentiment-project'
+            },
+            {
+                id: 'hrgcp',
+                title: 'HR Insight Engine (End-to-End GCP Pipeline)',
+                categories: ['Highlights', 'Data Engineering'],
+                badges: [{ label: 'GCP', tone: 'amber' }, { label: 'Data Eng', tone: 'terra' }],
+                description: 'Cloud-native employee data pipeline: Streamlit upload UI to Google Cloud Storage, Cloud Function (Cloud Run) ingestion into BigQuery, SQL cleaning/transformation into two analysis-ready tables, and a Looker Studio performance dashboard.',
+                tech: ['GCP', 'BigQuery', 'Cloud Run', 'Looker Studio'],
+                architecture: 'Streamlit → Google Cloud Storage → Cloud Function (Cloud Run) → BigQuery (SQL + 2 Tables) → Looker Studio',
+                github: 'https://github.com/Latrechesara/HR_Insight_Engine_-End-to-End-GCP-Pipeline-'
+            },
+            {
+                id: 'mcp',
+                title: 'Inventory Management System Dashboard',
+                categories: ['RAG & LLMs', 'Web App'],
+                badges: [{ label: 'MCP', tone: 'amber' }, { label: 'Dashboard', tone: 'terra' }],
+                description: 'Python-based Model Context Protocol (MCP) server connecting a MySQL inventory database to Claude for conversational querying, analysis, and interactive dashboard generation with KPI cards, dynamic filtering (location, category, low-stock threshold), visual breakdowns, low-stock alerts, searchable tables, and HTML/Markdown/PDF exports.',
+                tech: ['MCP Server', 'MySQL', 'Claude', 'Python'],
+                architecture: 'Claude ↔ Custom Python MCP Server ↔ MySQL → Interactive Inventory Dashboard & Export (HTML / MD / PDF)',
+                github: 'https://github.com/Latrechesara/Inventory_management_system_dashboard_with_claude_mysql_mcp_server/tree/main'
+            }
+        ];
+
+        const filterCategories = ['All', 'Highlights', 'Data Engineering', 'AI for Science', 'ML / AI', 'RAG & LLMs', 'Computer Vision', 'Web App'];
+        let activeFilter = 'All';
+
+        function renderFilters() {
+            const container = document.getElementById('filter-pills');
+            container.innerHTML = filterCategories.map(cat => {
+                const isActive = cat === activeFilter;
+                return `<button onclick="setFilter('${cat}')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer border ${
+                    isActive
+                        ? 'bg-accent text-accentInk border-accent shadow-sm'
+                        : 'bg-card text-muted border-borderWarm hover:border-accent hover:text-ink'
+                }">${cat}</button>`;
+            }).join('');
+        }
+
+        function setFilter(cat) {
+            activeFilter = cat;
+            renderFilters();
+            renderProjects();
+        }
+
+        function renderProjects() {
+            const grid = document.getElementById('projects-grid');
+            const filtered = activeFilter === 'All'
+                ? projectsData
+                : projectsData.filter(p => p.categories.includes(activeFilter));
+
+            grid.innerHTML = filtered.map(p => `
+                <article class="group bg-card border border-borderWarm hover:border-accent rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-0.5">
+                    <div class="w-full h-44 bg-bg border-b border-borderWarm overflow-hidden">
+                        ${getBannerSvg(p.id)}
+                    </div>
+                    <div class="p-6 flex flex-col flex-1 justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                                <h3 class="text-xl font-bold text-ink group-hover:text-accent transition-colors leading-snug">${p.title}</h3>
+                                <div class="flex flex-wrap gap-1.5 shrink-0">
+                                    ${p.badges.map(b => `
+                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                                            b.tone === 'amber'
+                                                ? 'bg-accentSoft text-accent border border-accent/30'
+                                                : 'bg-terraSoft text-terra border border-terra/30'
+                                        }">${b.label}</span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <p class="text-sm text-muted leading-relaxed mb-4">${p.description}</p>
+                            <div class="flex flex-wrap gap-1.5 mb-6">
+                                ${p.tech.map(t => `<span class="px-2.5 py-1 rounded-md bg-bg border border-borderWarm font-mono text-[11px] text-ink/85">${t}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-borderWarm">
+                            <a href="${p.github}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-bg border border-borderWarm hover:border-accent text-xs font-medium text-ink transition-colors">
+                                Code
+                            </a>
+                            ${p.demo ? `
+                                <a href="${p.demo}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-bg border border-borderWarm hover:border-terra text-xs font-medium text-terra transition-colors">
+                                    Live Demo
+                                </a>
+                            ` : ''}
+                            <button onclick="openCaseStudy('${p.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accentSoft hover:bg-accent/20 border border-accent/30 text-xs font-medium text-accent transition-colors cursor-pointer">
+                                Details &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Typewriter
+        const roles = ['Data Scientist / AI Engineer', 'Physics-Informed ML', 'Data & LLM Engineer'];
+        let roleIndex = 0, charIndex = roles[0].length, isDeleting = false;
+        const typewriterEl = document.getElementById('typewriter-text');
+        function tickTypewriter() {
+            const current = roles[roleIndex];
+            charIndex = isDeleting ? charIndex - 1 : charIndex + 1;
+            typewriterEl.textContent = current.substring(0, charIndex);
+            let delay = isDeleting ? 45 : 85;
+            if (!isDeleting && charIndex === current.length) { isDeleting = true; delay = 1900; }
+            else if (isDeleting && charIndex === 0) { isDeleting = false; roleIndex = (roleIndex + 1) % roles.length; delay = 350; }
+            setTimeout(tickTypewriter, delay);
+        }
+
+        // Toast & Clipboard
+        let toastTimer;
+        function handleCopy(text, msg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast(msg || 'Copied!'); } catch (e) { showToast('Unable to copy'); }
+            document.body.removeChild(ta);
+        }
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0', 'translate-y-[-8px]');
+            el.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-[-8px]');
+                el.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        // Contact form -> mailto:latreche.sara93@gmail.com with toast feedback
+        document.getElementById('contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const subject = document.getElementById('subject').value.trim();
+            const body = document.getElementById('message').value.trim();
+
+            const mailtoUrl = `mailto:latreche.sara93@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`From: ${name} (${email})\n\n${body}`)}`;
+            showToast(`Opening mail client for latreche.sara93@gmail.com...`);
+            window.location.href = mailtoUrl;
+            e.target.reset();
+        });
+
+        // Case Study Modal
+        const caseModal = document.getElementById('case-modal');
+        function openCaseStudy(id) {
+            const p = projectsData.find(item => item.id === id);
+            if (!p) return;
+            document.getElementById('modal-tag').textContent = p.categories.join(' · ');
+            document.getElementById('modal-title').textContent = p.title;
+            document.getElementById('modal-body').innerHTML = `
+                <div class="rounded-2xl overflow-hidden border border-borderWarm h-40">${getBannerSvg(p.id)}</div>
+                <p class="text-ink">${p.description}</p>
+                <div>
+                    <div class="font-mono text-[11px] uppercase tracking-wider text-muted mb-2">Architecture Flow</div>
+                    <div class="p-3.5 rounded-xl bg-bg border border-borderWarm font-mono text-xs text-accent leading-relaxed">${p.architecture}</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <a href="${p.github}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-bg border border-borderWarm hover:border-accent text-xs font-medium text-ink transition-colors">
+                        GitHub Repo
+                    </a>
+                    ${p.demo ? `
+                        <a href="${p.demo}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accentSoft hover:bg-accent/20 border border-accent/30 text-xs font-medium text-accent transition-colors">
+                            Live Demo &rarr;
+                        </a>
+                    ` : ''}
+                </div>
+            `;
+            caseModal.classList.remove('modal-hidden');
+            caseModal.classList.add('modal-active');
+        }
+        function closeCaseStudy() {
+            caseModal.classList.remove('modal-active');
+            caseModal.classList.add('modal-hidden');
+        }
+        caseModal.addEventListener('click', (e) => { if (e.target === caseModal) closeCaseStudy(); });
+        window.addEventListener('keydown', (e) => { if (e.code === 'Escape') closeCaseStudy(); });
+
+        window.addEventListener('resize', resizeNNCanvas);
+        window.onload = function () {
+            buildNeuralNetwork();
+            resizeNNCanvas();
+            requestAnimationFrame(renderNNFrame);
+            renderLogoTiles('stack-data-grid', dataStack);
+            renderLogoTiles('stack-ai-grid', aiStack);
+            renderFilters();
+            renderProjects();
+            setTimeout(tickTypewriter, 1600);
+        };
+    </script>
+</body>
+</html>
