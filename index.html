@@ -204,6 +204,7 @@
                 <a href="#education" class="hover:text-accent transition-colors">Education</a>
                 <a href="#skills" class="hover:text-accent transition-colors">Skills</a>
                 <a href="#projects" class="hover:text-accent transition-colors">Projects</a>
+                <a href="#courses" class="hover:text-accent transition-colors">Courses</a>
                 <a href="#contact" class="hover:text-accent transition-colors">Contact</a>
             </nav>
 
@@ -576,11 +577,13 @@
                         </a>
                     </div>
                     <p class="text-xs text-muted font-mono">
-                        Only confirmed recognitions and public archives are listed here; add credential URLs as additional certificates are verified.
+                        Only confirmed recognitions and public archives are listed here; 
                     </p>
                 </div>
             </div>
         </section>
+
+        
 
         <!-- 5. PROJECTS (FILTERABLE 2-COLUMN GRID) -->
         <section id="projects" class="band-b border-b border-borderWarm scroll-mt-16">
@@ -594,6 +597,77 @@
                 <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
             </div>
         </section>
+       <!-- 6. COURSES -->
+<section id="courses" class="band-a border-b border-borderWarm scroll-mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+        <div class="flex items-center gap-3.5 mb-8">
+            <span class="w-9 h-9 rounded-full bg-accent text-accentInk font-bold text-base flex items-center justify-center shrink-0">6</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Courses</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Code 213 Power BI -->
+            <article class="bg-card border border-borderWarm hover:border-accent rounded-2xl p-6 flex flex-col justify-between transition-all">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="font-mono text-[11px] uppercase tracking-wider text-accent">Code 213</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accentSoft text-accent border border-accent/30">BI</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-ink mb-2">Power BI Analytics Bootcamp</h3>
+                    <p class="text-sm text-muted leading-relaxed mb-5">
+                        DAX calculations, semantic data modeling, and a retail analytics solution deployed to Power BI Service.
+                    </p>
+                </div>
+                <div class="pt-3 border-t border-borderWarm">
+                    <a href="https://github.com/Latrechesara/Code-213--Business-Intelligence-with-Power-BI" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accentSoft hover:bg-accent/20 border border-accent/30 text-xs font-medium text-accent transition-colors">
+                        Repository &rarr;
+                    </a>
+                </div>
+            </article>
+
+            <!-- ML & DL Theory + Thesis -->
+            <article class="bg-card border border-borderWarm hover:border-accent rounded-2xl p-6 flex flex-col justify-between transition-all">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="font-mono text-[11px] uppercase tracking-wider text-terra">Theory &amp; Prep</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-terraSoft text-terra border border-terra/30">ML &amp; DL</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-ink mb-2">ML &amp; Deep Learning Notes</h3>
+                    <p class="text-sm text-muted leading-relaxed mb-5">
+                        Course materials, derivations, and doctoral prep archive alongside my Supersymmetric WKB Master&rsquo;s thesis.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-borderWarm">
+                    <a href="https://github.com/Latrechesara/phd_app" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accentSoft hover:bg-accent/20 border border-accent/30 text-xs font-medium text-accent transition-colors">
+                        Repo &rarr;
+                    </a>
+                    <a href="https://github.com/Latrechesara/phd_app/blob/main/__Supersymmetric_WQB_Memoire_Latreche__sara.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-bg hover:border-accent border border-borderWarm text-xs font-medium text-ink transition-colors">
+                        Thesis PDF
+                    </a>
+                </div>
+            </article>
+
+            <!-- Interactive KNN App -->
+            <article class="bg-card border border-borderWarm hover:border-accent rounded-2xl p-6 flex flex-col justify-between transition-all">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="font-mono text-[11px] uppercase tracking-wider text-accent">Interactive App</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-accentSoft text-accent border border-accent/30">KNN</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-ink mb-2">KNN Explorer Playground</h3>
+                    <p class="text-sm text-muted leading-relaxed mb-5">
+                        Live decision-boundary explorer for tuning <em>k</em>, voting weights, noise, and Minkowski distance metrics.
+                    </p>
+                </div>
+                <div class="pt-3 border-t border-borderWarm">
+                    <a href="https://ad89aeb8-cfe1-415a-b92e-a0fc4ee87e8c.plotly.app/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accentSoft hover:bg-accent/20 border border-accent/30 text-xs font-medium text-accent transition-colors">
+                        Live Demo &rarr;
+                    </a>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
 
         <!-- 6. CONTACT (2-COLUMN LAYOUT) -->
         <section id="contact" class="band-a scroll-mt-16">
