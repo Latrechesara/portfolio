@@ -559,7 +559,7 @@
                             <div class="font-semibold text-ink text-base">Womanium Quantum + AI — Naval Nuclear Laboratory Challenge</div>
                             <div class="text-sm text-muted mt-1">Team challenge win (contributed physics modeling for quantum-AI seismic inversion); public archives linked on GitHub.</div>
                         </div>
-                        <a href="https://github.com/Latrechesara" target="_blank" rel="noopener noreferrer" class="text-xs font-mono px-3.5 py-2 rounded-lg border border-borderWarm hover:border-accent text-accent hover:bg-accentSoft transition-colors">
+                        <a href="https://github.com/Latrechesara/Womanium_QUANTUM_AI_Bootcamp_Journey_2024" target="_blank" rel="noopener noreferrer" class="text-xs font-mono px-3.5 py-2 rounded-lg border border-borderWarm hover:border-accent text-accent hover:bg-accentSoft transition-colors">
                             GitHub Archive
                         </a>
                     </div>
@@ -1182,7 +1182,18 @@
                             <rect x="418" y="68" width="142" height="72" rx="12" fill="var(--card)" stroke="var(--terra)"/>
                             <text x="489" y="109" fill="var(--text)">MySQL</text>
                         </g>
-                    </svg>`
+                    </svg>`,
+                powerbi: `
+    <svg viewBox="0 0 600 210" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+        <rect width="600" height="210" fill="var(--bg)"/>
+        <text x="28" y="42" fill="var(--accent)" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.2">BUSINESS INTELLIGENCE · CODE 213</text>
+        <text x="28" y="78" fill="var(--text)" font-family="Inter, sans-serif" font-weight="700" font-size="24">Power BI Bootcamp</text>
+        <text x="28" y="102" fill="var(--muted)" font-family="JetBrains Mono, monospace" font-size="11">DAX · DATA MODELING · RETAIL ANALYTICS</text>
+        <rect x="420" y="112" width="28" height="62" rx="6" fill="var(--terra)" fill-opacity="0.7"/>
+        <rect x="462" y="84" width="28" height="90" rx="6" fill="var(--accent)" fill-opacity="0.75"/>
+        <rect x="504" y="54" width="28" height="120" rx="6" fill="#FBBF24"/>
+        <rect x="546" y="96" width="28" height="78" rx="6" fill="var(--accent)" fill-opacity="0.5"/>
+    </svg>`
             };
             return banners[id] || banners.weather;
         }
@@ -1288,10 +1299,21 @@
                 tech: ['MCP Server', 'MySQL', 'Claude', 'Python'],
                 architecture: 'Claude ↔ Custom Python MCP Server ↔ MySQL → Interactive Inventory Dashboard & Export (HTML / MD / PDF)',
                 github: 'https://github.com/Latrechesara/Inventory_management_system_dashboard_with_claude_mysql_mcp_server/tree/main'
-            }
+            },
+            {
+    id: 'powerbi',
+    title: 'Power BI Analytics Bootcamp (Code 213)',
+    categories: ['BI & Analytics', 'Data Engineering'],
+    badges: [{ label: 'BI & Analytics', tone: 'amber' }, { label: 'Curriculum', tone: 'terra' }],
+    description: 'Structured Business Intelligence & Data Visualization track built for Code 213. Covers DAX calculations, star-schema data modeling, and an end-to-end retail analytics solution deployed to Power BI Service.',
+    tech: ['Power BI', 'DAX', 'Data Modeling', 'Power BI Service'],
+    architecture: 'Raw Retail Data → Data Modeling (Semantic Model) → DAX Calculations → Interactive Dashboards → Power BI Service',
+    github: 'https://github.com/Latrechesara/Code-213--Business-Intelligence-with-Power-BI'
+}
+
         ];
 
-        const filterCategories = ['All', 'Highlights', 'Data Engineering', 'AI for Science', 'ML / AI', 'RAG & LLMs', 'Computer Vision', 'Web App'];
+        const filterCategories = ['All', 'Highlights', 'Data Engineering','BI & Analytics', 'AI for Science', 'ML / AI', 'RAG & LLMs', 'Computer Vision', 'Web App'];
         let activeFilter = 'All';
 
         function renderFilters() {
